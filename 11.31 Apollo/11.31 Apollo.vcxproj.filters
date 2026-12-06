@@ -64,6 +64,12 @@
     <ClInclude Include="Abilities.h">
       <Filter>FN\Gameplay</Filter>
     </ClInclude>
+    <ClInclude Include="Bots.h">
+      <Filter>FN\Gameplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Loot.h">
+      <Filter>FN\Gameplay</Filter>
+    </ClInclude>
     <ClInclude Include="Inventory.h">
       <Filter>FN\Gameplay</Filter>
     </ClInclude>

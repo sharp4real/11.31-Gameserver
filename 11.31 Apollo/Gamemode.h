@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Bots.h"
+
 static bool bRTSM = false;
 bool (*ReadyToStartMatch)(AFortGameModeAthena* GameMode);
 bool ReadyToStartMatchHook(AFortGameModeAthena* GameMode)
@@ -123,7 +125,14 @@ APawn* SpawnDefaultPawnForHook(AGameModeBase* GameMode, AController* NewPlayer, 
 
 	GivePlayerStateAbilitySet(PS);
 
+	static bool bSpawnedBots = false;
 
+	if (!bSpawnedBots)
+	{
+		bSpawnedBots = true;
+
+		Bots::SpawnInitialBots(Transform.Translation, PS ? PS->TeamIndex : 0, StartSpot);
+	}
 
 	return NewPawn;
 }

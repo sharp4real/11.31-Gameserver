@@ -149,11 +149,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Abilities.h" />
+    <ClInclude Include="Bots.h" />
     <ClInclude Include="Gamemode.h" />
     <ClInclude Include="Globals.h" />
     <ClInclude Include="Hooks.h" />
     <ClInclude Include="Includes.h" />
     <ClInclude Include="Inventory.h" />
+    <ClInclude Include="Loot.h" />
     <ClInclude Include="Memory.h" />
     <ClInclude Include="NetHooks.h" />
     <ClInclude Include="Player.h" />

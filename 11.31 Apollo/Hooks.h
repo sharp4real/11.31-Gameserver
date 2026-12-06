@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Loot.h"
 
 // temp
 
@@ -25,6 +26,17 @@ void ProcessEventHook(UObject* pObject, UFunction* pFunction, void* pParams)
 		Pawn->EquipWeaponDefinition((UFortWeaponItemDefinition*)ItemDef, Params->ItemGuid);
 	}
 	
+	if (FuncName == "ServerAttemptInteract")
+	{
+		if (auto InteractionComponent = Cast<UFortControllerComponent_Interaction>(pObject))
+		{
+			auto Params = (UFortControllerComponent_Interaction_ServerAttemptInteract_Params*)pParams;
+
+			if (Loot::OpenContainer(InteractionComponent, Params))
+				return;
+		}
+	}
+
 	if (FuncName == "ServerAcknowledgePossession")
 	{
 		auto Params = (APlayerController_ServerAcknowledgePossession_Params*)pParams;

@@ -16,7 +16,7 @@ bool rettrue() { return true; }
 
 /*
 TODO:
-    - add looting
+    - add floor loot spawners
 */
 
 DWORD WINAPI Main(LPVOID)
