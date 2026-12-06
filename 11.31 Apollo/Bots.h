@@ -154,12 +154,12 @@ namespace Bots
 			ControllerCDO->PlayerStateClass = AFortPlayerStateAthena::StaticClass();
 	}
 
-	static void SpawnBot(FVector Location, FRotator Rotation, uint8 TeamIndex, AActor* SpawnLocator)
+	static bool SpawnBot(FVector Location, FRotator Rotation, uint8 TeamIndex, AActor* SpawnLocator)
 	{
 		auto PawnClass = GetPhoebePawnClass();
 
 		if (!PawnClass)
-			return;
+			return false;
 
 		AFortPlayerPawnAthena* Pawn = nullptr;
 
@@ -176,7 +176,7 @@ namespace Bots
 		if (!Pawn)
 		{
 			LOG("Failed to spawn a Phoebe bot");
-			return;
+			return false;
 		}
 
 		Pawn->SetMaxHealth(100.f);
@@ -203,6 +203,8 @@ namespace Bots
 		}
 
 		LOG("Spawned a Phoebe bot");
+
+		return true;
 	}
 
 	static void SpawnInitialBots(FVector Center, uint8 HumanTeam, AActor* SpawnLocator)
@@ -215,19 +217,41 @@ namespace Bots
 		// Put the bots on the opposite team from the human player.
 		uint8 BotTeam = HumanTeam == 0 ? 1 : 0;
 
+		TArray<AActor*> PlayerStarts;
+		GetDefaultObject<UGameplayStatics>()->GetAllActorsOfClass(UWorld::GetWorld(), AFortPlayerStartWarmup::StaticClass(), &PlayerStarts);
+
+		int Spawned = 0;
+
 		for (int i = 0; i < BotsPerMatch; ++i)
 		{
 			FVector Location = Center;
-			Location.X += (rand() % 1600) - 800;
-			Location.Y += (rand() % 1600) - 800;
+
+			// Spread the bots over the map's player starts when we have them.
+			if (PlayerStarts.Num() > 0)
+			{
+				if (auto Start = (AFortPlayerStartWarmup*)PlayerStarts[rand() % PlayerStarts.Num()])
+					Location = Start->K2_GetActorLocation();
+
+				Location.X += (rand() % 400) - 200;
+				Location.Y += (rand() % 400) - 200;
+			}
+			else
+			{
+				Location.X += (rand() % 1600) - 800;
+				Location.Y += (rand() % 1600) - 800;
+			}
+
 			Location.Z += 100.f;
 
 			FRotator Rotation{};
 			Rotation.Yaw = (float)(rand() % 360);
 
-			SpawnBot(Location, Rotation, BotTeam, SpawnLocator);
+			if (SpawnBot(Location, Rotation, BotTeam, SpawnLocator))
+				Spawned++;
 		}
 
-		LOG("Spawned " + std::to_string(BotsPerMatch) + " Phoebe bots");
+		PlayerStarts.Free();
+
+		LOG("Spawned " + std::to_string(Spawned) + "/" + std::to_string(BotsPerMatch) + " Phoebe bots");
 	}
 }
