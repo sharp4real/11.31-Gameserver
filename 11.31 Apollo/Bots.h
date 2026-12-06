@@ -143,6 +143,33 @@ namespace Bots
 			GameMode->AliveBots.Add(BotController);
 	}
 
+	static void OnPossessedPawnDied(AFortAthenaAIBotController* BotController, AActor* DamagedActor)
+	{
+		auto Pawn = Cast<AFortPawn>(DamagedActor);
+
+		// The callback is driven by the pawn's damage delegate, so make sure
+		// this is actually a killing blow before unregistering the bot.
+		if (!Pawn || (!Pawn->bIsDying && Pawn->GetHealth() > 0.f))
+			return;
+
+		auto GameMode = GetGameMode();
+
+		if (!GameMode || !BotController)
+			return;
+
+		for (int i = 0; i < GameMode->AliveBots.Num(); ++i)
+		{
+			if (GameMode->AliveBots[i] == BotController)
+			{
+				GameMode->AliveBots.Remove(i);
+
+				LOG("Phoebe bot died");
+
+				return;
+			}
+		}
+	}
+
 	static void EnsureControllerPlayerStateClass(UClass* ControllerClass)
 	{
 		if (!ControllerClass)

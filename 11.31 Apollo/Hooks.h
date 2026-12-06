@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Bots.h"
 #include "Loot.h"
 
 // temp
@@ -26,6 +27,16 @@ void ProcessEventHook(UObject* pObject, UFunction* pFunction, void* pParams)
 		Pawn->EquipWeaponDefinition((UFortWeaponItemDefinition*)ItemDef, Params->ItemGuid);
 	}
 	
+	if (FuncName == "OnPossesedPawnDied")
+	{
+		if (auto BotController = Cast<AFortAthenaAIBotController>(pObject))
+		{
+			auto Params = (AFortAthenaAIBotController_OnPossesedPawnDied_Params*)pParams;
+
+			Bots::OnPossessedPawnDied(BotController, Params->DamagedActor);
+		}
+	}
+
 	if (FuncName == "ServerAttemptInteract")
 	{
 		if (auto InteractionComponent = Cast<UFortControllerComponent_Interaction>(pObject))
